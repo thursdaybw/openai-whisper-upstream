@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
 cd "$(dirname "$0")"
-VERSION=20250625-1local1
+VERSION=20250625-1local2
+.venv/bin/python -c 'import torch; assert torch.version.cuda == "13.0", torch.version.cuda'
 STAGE="$(pwd)/stage"
 rm -rf "$STAGE"
 mkdir -p "$STAGE/opt/openai-whisper" "$STAGE/usr/bin" "$STAGE/DEBIAN" "$STAGE/usr/share/doc/openai-whisper-upstream"
@@ -27,7 +28,7 @@ Priority: optional
 Architecture: amd64
 Maintainer: Local Package Builds <local@localhost>
 Depends: ffmpeg, libc6
-Description: OpenAI Whisper with bundled Python runtime and CPU PyTorch
+Description: OpenAI Whisper with bundled Python runtime and CUDA 13.0 PyTorch
  Source: https://github.com/thursdaybw/openai-whisper-upstream
 EOF
 cat > "$STAGE/usr/share/doc/openai-whisper-upstream/build-info.txt" <<EOF
@@ -36,7 +37,7 @@ Source commit: $(git rev-parse HEAD 2>/dev/null || echo unknown)
 CI run: ${GITHUB_SERVER_URL:-}/${GITHUB_REPOSITORY:-}/actions/runs/${GITHUB_RUN_ID:-}
 Whisper version: 20250625
 Python runtime: CPython 3.13.16 (standalone)
-PyTorch: 2.14.1+cpu
+PyTorch: 2.14.1+cu130
 Build command: ./build-package.sh
 Model cache: ~/.cache/whisper (not packaged or modified)
 Package build date: $(date -u +%Y-%m-%dT%H:%M:%SZ)

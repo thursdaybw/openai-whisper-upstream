@@ -2,7 +2,7 @@
 
 Canonical source: https://github.com/thursdaybw/openai-whisper-upstream. This is an unofficial packaging project.
 
-This package supplies the `whisper` command at `/usr/bin/whisper`, backed by a bundled CPython 3.13.16 interpreter, OpenAI Whisper 20250625, and CPU-only PyTorch 2.14.1. It does not rely on Ubuntu's system Python. It requires the system `ffmpeg` package.
+This package supplies the `whisper` command at `/usr/bin/whisper`, backed by a bundled CPython 3.13.16 interpreter, OpenAI Whisper 20250625, and CUDA 13.0 PyTorch 2.14.1. It does not rely on Ubuntu's system Python. It requires the system `ffmpeg` package.
 
 ## Why this package exists
 
@@ -12,16 +12,16 @@ OpenAI Whisper was not available as a Debian package in the configured Ubuntu re
 
 - CPython standalone runtime: `uv python install 3.13 --install-dir .python --no-bin` (resolved 3.13.16).
 - Build environment: `.venv` created from that runtime.
-- PyTorch: `uv pip install --python .venv/bin/python torch --index-url https://download.pytorch.org/whl/cpu`.
+- PyTorch: `uv pip install --python .venv/bin/python torch==2.14.1+cu130 --index-url https://download.pytorch.org/whl/cu130`.
 - Whisper: `uv pip install --python .venv/bin/python openai-whisper==20250625`.
-- Packaging: `bash build-package.sh` creates `openai-whisper-upstream_20250625-1local1_amd64.deb`.
+- Packaging: `bash build-package.sh` creates `openai-whisper-upstream_20250625-1local2_amd64.deb`.
 - Installed build provenance: `/usr/share/doc/openai-whisper-upstream/build-info.txt`.
 
 ## Build and install
 
 Install uv and dpkg-deb, then run `bash prepare-build.sh` and `bash build-package.sh`. Install the resulting package using APT. Model weights are downloaded separately and remain in the user's Whisper cache.
 
-The initial CI workflow builds the CPU baseline. CUDA support is planned. Binary uploads are disabled pending third-party redistribution review.
+CI builds the CUDA 13.0 package and verifies CUDA compilation. Actual GPU inference requires a compatible NVIDIA GPU and driver and is tested separately. Binary uploads are disabled pending third-party redistribution review.
 
 ## Licensing
 

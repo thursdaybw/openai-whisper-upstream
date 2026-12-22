@@ -20,6 +20,8 @@ jobs:
           sudo apt-get install -y ffmpeg
           sudo dpkg -i ./*.deb
           /usr/bin/whisper --help
+          /opt/openai-whisper/env/bin/python -c 'import torch; print(torch.__version__, torch.version.cuda); assert torch.version.cuda == "13.0"'
+          stat -c '%n %s bytes' ./*.deb
           sha256sum ./*.deb > SHA256SUMS
           du -h ./*.deb
       # Binary uploads intentionally disabled pending redistribution review.

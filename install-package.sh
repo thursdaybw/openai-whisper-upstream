@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 cd "$(dirname "$0")"
-DEB=openai-whisper-upstream_20250625-1local1_amd64.deb
+DEB=openai-whisper-upstream_20250625-1local2_amd64.deb
 OLD=/usr/local/bin/whisper
 if [[ ! -f "$DEB" ]]; then echo "Missing $DEB" >&2; exit 1; fi
 if [[ -e "$OLD" ]]; then
