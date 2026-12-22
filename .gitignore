@@ -1,0 +1,8 @@
+/.python/
+/.venv/
+/.build-tools/
+/stage/
+/test-output/
+*.deb
+/SHA256SUMS
+__pycache__/

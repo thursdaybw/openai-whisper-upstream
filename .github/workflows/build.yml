@@ -1,0 +1,25 @@
+name: Build Debian package
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          version: '0.13.1'
+      - run: bash prepare-build.sh
+      - run: bash build-package.sh
+      - run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+          sudo dpkg -i ./*.deb
+          /usr/bin/whisper --help
+          sha256sum ./*.deb > SHA256SUMS
+          du -h ./*.deb
+      # Binary uploads intentionally disabled pending redistribution review.
