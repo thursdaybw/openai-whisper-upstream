@@ -14,7 +14,25 @@ jobs:
         with:
           version: '0.13.1'
       - run: bash prepare-build.sh
+      - name: Measure dependency sizes
+        run: |
+          du -sm .venv/lib/python3.13/site-packages/* | sort -nr | head -40
+          du -sm .venv/lib/python3.13/site-packages/nvidia/* || true
       - run: bash build-package.sh
+      - name: Measure proposed split packages
+        run: |
+          mkdir -p split-measure
+          site=stage/opt/openai-whisper/env/lib/python3.13/site-packages
+          mkdir -p split-measure/runtime/DEBIAN split-measure/runtime/opt/openai-whisper/env/lib/python3.13/site-packages
+          cp -a stage/DEBIAN/control split-measure/runtime/DEBIAN/control
+          sed -i 's/^Package:.*/Package: openai-whisper-cuda-runtime/' split-measure/runtime/DEBIAN/control
+          for item in "$site"/torch "$site"/torch-*.dist-info "$site"/nvidia "$site"/nvidia_*.dist-info "$site"/triton "$site"/triton-*.dist-info; do
+            if [ -e "$item" ]; then mv "$item" split-measure/runtime/opt/openai-whisper/env/lib/python3.13/site-packages/; fi
+          done
+          dpkg-deb --build --root-owner-group split-measure/runtime split-measure/runtime.deb
+          dpkg-deb --build --root-owner-group stage split-measure/whisper.deb
+          stat -c '%n %s bytes' split-measure/*.deb
+          # Measurement only: these experimental packages are not published or installed.
       - run: |
           sudo apt-get update
           sudo apt-get install -y ffmpeg
